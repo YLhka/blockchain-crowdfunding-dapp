@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>基于区块链的众筹系统</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <img class="hero-image" src="./assets/hero-crowdfunding.png" alt="区块链众筹系统主视觉">
+    <canvas id="networkCanvas" class="network-canvas" aria-hidden="true"></canvas>
+    <div class="hero-overlay"></div>
+    <nav class="topbar">
+      <div class="brand">
+        <span class="brand-mark">BC</span>
+        <span>Blockchain Crowdfunding</span>
+      </div>
+      <button id="connectWallet" class="primary-btn">连接钱包</button>
+    </nav>
+    <div class="hero-content">
+      <p class="eyebrow">Hardhat DApp</p>
+      <h1>基于区块链的众筹系统</h1>
+      <p class="hero-copy">创建项目、链上捐赠、阶段释放、截止结算、成功提款与失败按未释放部分退款，完整演示一个可交互的众筹智能合约应用。</p>
+      <div class="hero-actions">
+        <a href="#create" class="primary-link">创建项目</a>
+        <a href="#projectsSection" class="ghost-link">查看项目</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="metrics reveal">
+    <div>
+      <span>合约状态</span>
+      <strong id="metricContract">待连接</strong>
+    </div>
+    <div>
+      <span>链上项目</span>
+      <strong id="metricProjects">0</strong>
+    </div>
+    <div>
+      <span>演示网络</span>
+      <strong>Hardhat 31337</strong>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section id="create" class="panel create-panel reveal">
+      <div class="section-title">
+        <p class="eyebrow">Create</p>
+        <h2>创建众筹项目</h2>
+      </div>
+      <form id="createProjectForm" class="form-grid">
+        <label>
+          项目名称
+          <input id="projectName" type="text" placeholder="例如：校园公益书屋" required>
+        </label>
+        <label>
+          目标金额 ETH
+          <input id="projectGoal" type="number" min="0" step="0.0001" placeholder="2.5" required>
+        </label>
+        <label>
+          截止时间
+          <input id="projectDeadline" type="datetime-local" required>
+        </label>
+        <label class="wide">
+          项目描述
+          <textarea id="projectDescription" rows="4" placeholder="说明筹款用途、执行计划和资金去向" required></textarea>
+        </label>
+        <button type="submit" class="primary-btn wide">提交到区块链</button>
+      </form>
+    </section>
+
+    <section class="panel status-panel reveal">
+      <div class="section-title">
+        <p class="eyebrow">Wallet</p>
+        <h2>链上状态</h2>
+      </div>
+      <dl class="status-list">
+        <div>
+          <dt>当前账户</dt>
+          <dd id="accountText">未连接</dd>
+        </div>
+        <div>
+          <dt>合约地址</dt>
+          <dd id="contractText">未部署</dd>
+        </div>
+        <div>
+          <dt>项目数量</dt>
+          <dd id="projectCountText">0</dd>
+        </div>
+      </dl>
+      <button id="refreshProjects" class="secondary-btn">刷新项目</button>
+      <p id="message" class="message"></p>
+    </section>
+
+    <section id="projectsSection" class="projects-section reveal">
+      <div class="section-title inline-title">
+        <div>
+          <p class="eyebrow">Projects</p>
+          <h2>众筹项目列表</h2>
+        </div>
+      </div>
+      <div id="projects" class="project-grid"></div>
+    </section>
+  </main>
+
+  <template id="projectTemplate">
+    <article class="project-card">
+      <div class="project-cover">
+        <img class="project-image" src="./assets/project-library.png" alt="项目配图">
+        <div class="cover-shade"></div>
+      </div>
+      <div class="card-head">
+        <div>
+          <p class="project-id"></p>
+          <h3 class="project-name"></h3>
+        </div>
+        <span class="project-state"></span>
+      </div>
+      <p class="project-description"></p>
+      <div class="progress-wrap">
+        <div class="progress-bar"><span></span></div>
+        <p class="progress-text"></p>
+      </div>
+      <dl class="project-meta">
+        <div>
+          <dt>目标</dt>
+          <dd class="project-goal"></dd>
+        </div>
+        <div>
+          <dt>已筹</dt>
+          <dd class="project-raised"></dd>
+        </div>
+        <div>
+          <dt>剩余时间</dt>
+          <dd class="project-time"></dd>
+        </div>
+        <div>
+          <dt>发起人</dt>
+          <dd class="project-creator"></dd>
+        </div>
+        <div>
+          <dt>已释放</dt>
+          <dd class="project-released"></dd>
+        </div>
+        <div>
+          <dt>未释放</dt>
+          <dd class="project-unreleased"></dd>
+        </div>
+        <div>
+          <dt>早鸟奖励</dt>
+          <dd class="project-rewards"></dd>
+        </div>
+      </dl>
+      <div class="bonus-panel">
+        <div>
+          <span>阶段性资金释放</span>
+          <strong class="milestone-next"></strong>
+        </div>
+        <p>筹资达到 25% / 50% / 75% 阶段后可释放对应资金；若项目最终失败，捐赠者按比例退回未释放余额。</p>
+      </div>
+      <form class="donate-form">
+        <input type="number" min="0" step="0.0001" placeholder="捐赠 ETH" required>
+        <button type="submit" class="secondary-btn">捐赠</button>
+      </form>
+      <div class="actions">
+        <button class="secondary-btn end-btn">结束项目</button>
+        <button class="secondary-btn milestone-btn">释放里程碑资金</button>
+        <button class="secondary-btn withdraw-btn">发起人提款</button>
+        <button class="secondary-btn refund-btn">捐赠者退款</button>
+      </div>
+      <div>
+        <h4>捐赠者列表</h4>
+        <ul class="donor-list"></ul>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="./js/dapp.js"></script>
+</body>
+</html>

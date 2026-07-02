@@ -1,0 +1,6 @@
+name: blockchain-crowdfunding
+channels:
+  - conda-forge
+dependencies:
+  - nodejs>=20
+  - npm
